@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String @id @default(uuid())
+  name     String
+  email    String @unique
+  password String
+
+  team Team?
+}
+
+model Pokemon {
+  id    String @id @default(uuid())
+  pokeApiId Int      @unique
+  name  String
+  type  String
+  image String
+
+  teams TeamPokemon[]
+}
+
+model Team {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+
+  pokemons TeamPokemon[]
+}
+
+model TeamPokemon {
+  teamId    String
+  pokemonId String
+  pokemon   Pokemon @relation(fields: [pokemonId], references: [id]) // ✅ Remova o onDelete: Cascade
+  team      Team    @relation(fields: [teamId], references: [id], onDelete: Cascade) // Pode manter no Team
+  
+  @@id([teamId, pokemonId])
+}
